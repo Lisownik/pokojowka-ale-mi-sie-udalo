@@ -6,18 +6,19 @@ from time import ticks_ms, ticks_diff, sleep_ms
 from umqtt.simple import MQTTClient
 import sys
 import env
-from ..lib.net import connect_to_wifi
+from lib.net import connect_to_wifi
 from machine import Pin, PWM
 
 # Servo state
 
-PIN = 10
+pinout = 10
 
 CLOSED_ANGLE = 30
 OPENED_ANGLE = 120
 
-servo = PWM(Pin(10))
-servo.freq(50)
+current_angle = 90.0
+
+servo = None
 
 MIN_NS = 500_000
 MAX_NS = 2_500_000
@@ -35,7 +36,6 @@ EVERY_ID = "<every>"
 MY_ID = "none"
 
 
-current_angle = 90.0
 
 def set_angle(angle):
     global current_angle
@@ -152,7 +152,7 @@ def process_state():
     print(f"Opened state: {opened}")
     print("-" * 40)
 
-    move_to(OPENED_ANGLE if opened else CLOSED_ANGLE, 1000)
+    move_to(OPENED_ANGLE if opened else CLOSED_ANGLE, 3000)
 
 def on_message(topic, msg):
     global opened
@@ -253,8 +253,19 @@ def main():
         client.wait_msg()
 
 
-if sys.platform == "esp32" or sys.platform == "rp2":
-    connect_to_wifi(env)
+def realConfig():
+    global servo
+    from machine import Pin, PWM
+    servo = PWM(Pin(pinout))
+    servo.freq(50)
 
 if __name__ == "__main__":
-    main()
+    try:
+        if sys.platform == "esp32" or sys.platform == "rp2":
+            connect_to_wifi(env)
+            realConfig()
+        main()
+    except Exception as e:
+        print("Crashed:", e)
+        time.sleep(2)
+        machine.reset()
