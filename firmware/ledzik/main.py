@@ -247,7 +247,7 @@ def main():
         time.sleep(0.1)
 
 
-def realConfig():
+def real_config():
     global led
     from machine import Pin, PWM
     led = PWM(Pin(pinout))
@@ -256,13 +256,12 @@ def realConfig():
 
 
 if __name__ == "__main__":
-    try:
-        if sys.platform == "esp32" or sys.platform == "rp2":
-            connect_to_wifi(env)
-            platform = sys.platform
-            realConfig()
-        main()
-    except Exception as e:
-        print("Crashed:", e)
-        time.sleep(2)
-        machine.reset()
+    while True:
+        try:
+            if sys.platform == "esp32" or sys.platform == "rp2":
+                connect_to_wifi(env)
+                real_config()
+            main()
+        except Exception as e:
+            print("Crashed:", e)
+            time.sleep(2)

@@ -2,7 +2,8 @@ import math
 import random
 import time
 from math import floor, isnan
-import socket
+import wifi
+import socketpool
 
 import json
 from time import sleep
@@ -10,11 +11,16 @@ from time import sleep
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
 import sys
 import env
-from lib.net import connect_to_wifi
+
+STATIC = env.STATIC
 
 # CONST VALS
 LOG_CHAR_CNT = 60
 client = "None"
+
+# REAL STATE
+steam_sensor = None
+adafruit_sensor = None
 
 # MY STATE
 
@@ -160,33 +166,43 @@ def subscribe(client):
         client.subscribe(sub.encode())
 #
 def init_adafruit():
-    import board
-    import adafruit_veml7700
-
     if STATIC:
         return None
 
-    i2c = board.I2C()
+    import board
+    import busio
+    import adafruit_veml7700
 
+    i2c = None
     try:
-        veml7700 = adafruit_veml7700.VEML7700(i2c)
-        print(f"VEML7700 detected")
-        return veml7700
-    except Exception:
-        pass
-    print("VEML7700 not found on I2C bus.")
-    return None
+        i2c = busio.I2C(scl=board.GP15, sda=board.GP14)
+        sensor = adafruit_veml7700.VEML7700(i2c)
+        print("VEML7700 detected")
+        return sensor
+    except Exception as e:
+        print("VEML7700 not found:", e)
+        if i2c is not None:
+            i2c.deinit()
+        return None
+
+def mapped(value, in_min, in_max, out_min, out_max):
+    scaled_value = (value - in_min) * (out_max - out_min) / (in_max - in_min) + out_min
+    return scaled_value
 
 def get_random(min, max):
     return min + floor((random.random() * (max - min)))
 
 def get_adafruit_data(adafruit):
-    return adafruit.autolux()
+    return adafruit.autolux
 
 def get_real_data(adafruit):
     return {
-        "ligth": get_adafruit_data(adafruit),
-        "rain": get_random(0,100) # TODO()
+        "light": get_adafruit_data(adafruit),
+        "rain": mapped(
+            steam_sensor.value if steam_sensor is not None else 0,
+            0, 65535,
+            0, 100
+        )
     }
 
 def get_static_data():
@@ -201,10 +217,12 @@ def get_data(adafruit):
     if env.STATIC:
         data = get_static_data()
     else:
-        data = get_adafruit_data(adafruit)
+        data = get_real_data(adafruit)
 
     light_lux = data.get('light')
     rain_analog = data.get('rain')
+
+    process_state()
 
 def print_configuration():
     print("Starting MUJ ROOF firmware")
@@ -229,11 +247,7 @@ def main():
     print("STATUS PATH: " + get_path_status())
     print("STATE PATH: " + get_path_state())
 
-    adafruit_sensor = None if STATIC else init_adafruit()
-    if not STATIC and adafruit_sensor is None:
-        raise SystemExit("No sensor found, exiting...")
-
-    client = MQTT.MQTT( broker = env.BROKER_HOST, port = env.BROKER_PORT, socket_pool=socket)
+    client = MQTT.MQTT( broker = env.BROKER_HOST, port = env.BROKER_PORT, socket_pool=socketpool.SocketPool(wifi.radio))
 
     get_initial_state(client)
 
@@ -261,8 +275,50 @@ def main():
         sleep(5)
 
 
-if sys.platform == "esp32":
-    connect_to_wifi(env)
+def connect_to_wifi(env):
+    import wifi
+    print_with_style("WIFI CONFIG")
+    print("SSID:", env.WIFI_SSID)
+
+    last_error = None
+    for attempt in range(1, 4):
+        try:
+            print("Connecting, attempt", attempt)
+            wifi.radio.connect(env.WIFI_SSID, env.WIFI_PASSWORD, timeout=10)
+            break
+        except ConnectionError as e:
+            last_error = e
+            print("Connect failed:", e)
+            time.sleep(1)
+    else:
+        raise RuntimeError("WiFi failed: %s" % last_error)
+
+    print("Connected:")
+    print("  IP:     ", wifi.radio.ipv4_address)
+    print("  Subnet: ", wifi.radio.ipv4_subnet)
+    print("  Gateway:", wifi.radio.ipv4_gateway)
+    print("  DNS:    ", wifi.radio.ipv4_dns)
+
+def real_config():
+    global steam_sensor, adafruit_sensor
+
+    adafruit_sensor = None if STATIC else init_adafruit()
+    if not STATIC and adafruit_sensor is None:
+        raise SystemExit("No sensor found, exiting...")
+
+    if not STATIC:
+        import board
+        from analogio import AnalogIn
+        steam_sensor = AnalogIn(board.GP27)
 
 if __name__ == "__main__":
-    main()
+    while True:
+        try:
+            print(sys.platform)
+            if sys.platform == "esp32" or sys.platform == "rp2" or sys.platform == "RP2350":
+                connect_to_wifi(env)
+                real_config()
+            main()
+        except Exception as e:
+            print("Crashed:", e)
+            time.sleep(2)
