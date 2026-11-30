@@ -204,7 +204,7 @@ export class ActionManager {
     }
     console.log(`Action found: ${ETA.slave.id}, event: ${ETA.slave.action}; for event: ${event} and id: ${id}`);
 
-    if(ETA.slave.id === everyID){
+    if(ETA.slave.id === everyID || ETA.slave.id === anyID){
       ETA.slave.id = ActionManager.everyIDForModule(ETA.slave.module_type)
     }
 
