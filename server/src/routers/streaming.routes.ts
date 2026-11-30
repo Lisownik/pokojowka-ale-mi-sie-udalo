@@ -98,10 +98,10 @@ export const windowsTopic = new Topic("/stream/windows")
 export const heatersTopic = new Topic("/stream/heaters")
 export const homeTopic = new Topic("/stream/home")
 
+export const connectedClients = new Set<Response>();
 export function streamingRoutes(deviceManager: DeviceManager, eventManager: EventManager) {
   const router: Router = express.Router();
 
-  const connectedClients = new Set<Response>();
   router.get("/activity", (req, res) => {
     console.log(`Subscribed to activity stream`)
     res.set({

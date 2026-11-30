@@ -3,6 +3,7 @@ import {Environment} from "./environment";
 import {ActionManager} from "./actionManager";
 import {MqttClient} from "mqtt";
 import {publishNotification} from "./notifications";
+import { connectedClients } from "./routers/streaming.routes";
 
 
 export const Events: Record<DeviceType, EventType[]> = {
@@ -74,6 +75,38 @@ export class EventManager {
 
   }
 
+  // Bardzo to mi się nie podoba TODO()
+  private checkRoof(device: Device): void {
+    if (!device.state.light || !device.state.rain)
+      return
+
+    const light = device.state.light;
+    const rain = device.state.rain;
+
+    if (light > Environment.LIGHT_GT)
+      this.emit(device.id, "sunny")
+    else
+      this.emit(device.id, "dark")
+
+    if (rain > Environment.RAIN_GT)
+      this.emit(device.id, "rain")
+    else
+      this.emit(device.id, "rain-stop")
+
+  }
+
+  private checkDoor(device: Device): void {
+    if (!device.state.motion_detected)
+      return
+
+    const motion = device.state.motion_detected;
+
+    if (motion && !connectedClients.size)
+      this.emit(device.id, "near-door")
+
+  }
+
+
   checkForEvents(device: Device, client: MqttClient) {
     if(!this.client)
       this.client = client;
@@ -85,6 +118,10 @@ export class EventManager {
       case "mobile":
         console.warn("Checking mobile - this shouldn't happen");
         break;
+      case "roof":
+        this.checkRoof(device);
+      case "door":
+        this.checkDoor(device);
       default:
         // console.log("No events found for " + device.type);
     }
