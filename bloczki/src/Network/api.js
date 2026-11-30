@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const BASE_URL = "http://localhost:1234"
+const BASE_URL = "http://10.42.0.1:1234"
 
 export function useFetch(url) {
   const [data, setData] = useState("");

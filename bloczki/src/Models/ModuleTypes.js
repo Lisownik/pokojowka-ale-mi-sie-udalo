@@ -34,6 +34,13 @@ export const static_module_types = {
     ],
     actions: []
   },
+  door: {
+    isIdNeeded: false,
+    events: [
+      "near-door"
+    ],
+    actions: ["open", "close"]
+  }
 }
 
 export const anyID = "<any>"

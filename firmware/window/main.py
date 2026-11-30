@@ -11,7 +11,7 @@ from machine import Pin, PWM
 
 # Servo state
 
-pinout = 10
+pinout = 15
 
 CLOSED_ANGLE = 30
 OPENED_ANGLE = 120

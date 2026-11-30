@@ -6,7 +6,11 @@ def connect_to_wifi(env):
     print_with_style("WIFI CONFIG")
     print("SSID: ", env.WIFI_SSID, ", PASSWORD: ", env.WIFI_PASSWORD)
     wlan = network.WLAN(network.STA_IF)
+    wlan.active(False)
+    time.sleep(1)
+
     wlan.active(True)
+    wlan.config(pm=0xa11140)
 
     print("Scan:")
     for ap in wlan.scan():

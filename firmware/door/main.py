@@ -9,10 +9,33 @@ import sys
 import env
 from lib.net import connect_to_wifi
 
+import utime
 
 # CONST VALS
 LOG_CHAR_CNT = 60
 client = "None"
+
+# PIR Digital State
+
+pir_pinout = 14
+pir = None
+
+pir_detected = False
+
+
+# Servo state
+
+servo_pinout = 15
+
+CLOSED_ANGLE = 30
+OPENED_ANGLE = 120
+
+current_angle = 90.0
+
+servo = None
+
+MIN_NS = 500_000
+MAX_NS = 2_500_000
 
 # MY STATE
 
@@ -24,6 +47,30 @@ opened = False
 EVERY_ID = "<every>"
 MY_ID = "none"
 
+
+def set_angle(angle):
+    global current_angle
+    angle = max(0.0, min(180.0, float(angle)))
+    pulse_ns = int(MIN_NS + (angle / 180.0) * (MAX_NS - MIN_NS))
+    servo.duty_ns(pulse_ns)
+    current_angle = angle
+
+def move_to(target_angle, duration_ms, step_ms=20):
+    target_angle = max(0.0, min(180.0, float(target_angle)))
+    start_angle = current_angle
+
+    if duration_ms <= step_ms:
+        set_angle(target_angle)
+        return
+
+    steps = int(duration_ms // step_ms)
+    angle_step = (target_angle - start_angle) / steps
+
+    for i in range(1, steps + 1):
+        set_angle(start_angle + angle_step * i)
+        time.sleep_ms(step_ms)
+
+    set_angle(target_angle)
 
 def get_arg_id(argv):
     for a in argv[1:]:
@@ -96,12 +143,13 @@ def get_initial_state(mqtt_client, timeout_ms=1000):
         return
 
     print(received[0].decode())
-    global opened, motion_sensor_data, motion_sensor_detected
+    global opened, motion_sensor_data, motion_sensor_detected, current_angle
 
     _open = data.get('open')
     if isinstance(_open, bool):
         print(f"\tOpened: {_open}")
         opened = _open
+        current_angle = OPENED_ANGLE if opened else CLOSED_ANGLE
 
     _motion_sensor_detected = data.get('motion_detected')
     if isinstance(_motion_sensor_detected, bool):
@@ -123,6 +171,8 @@ def process_state():
     print(f"Motion Sensor Detected: {motion_sensor_detected}")
     print("-" * 40)
 
+    move_to(OPENED_ANGLE if opened else CLOSED_ANGLE, 3000)
+
 def on_message(topic, msg):
     global opened
     print("Message incoming: ", topic.decode(), msg.decode())
@@ -141,8 +191,8 @@ def publish_state(publisher):
         get_path_state(),
         json.dumps({
             "open": opened,
-            "motion_detected": motion_sensor_detected,
-            "motion_data": motion_sensor_data
+            "motion_detected": not not pir_detected,
+            "motion_data": (not pir_detected) * 100
         }).encode(),
         retain=True,
         qos=1,
@@ -216,12 +266,34 @@ def main():
     publish_state(client)
 
     print("Now listening for messages")
+    sensor_ms_callback = 3_000
+    d_time = utime.ticks_ms()
+
+    global pir_detected
     while True:
-        client.wait_msg()
+        client.check_msg()
+        ticks = utime.ticks_ms()
+        if ticks - d_time > sensor_ms_callback:
+            d_time = ticks
+            pir_detected = False if env.STATIC else pir.value()
+            publish_state(client)
 
+def real_config():
+    global servo, pir
+    from machine import Pin, PWM
+    servo = PWM(Pin(servo_pinout))
+    servo.freq(50)
 
-if sys.platform == "esp32":
-    connect_to_wifi(env)
+    pir = Pin(pir_pinout, Pin.IN)
+
 
 if __name__ == "__main__":
-    main()
+    while True:
+        try:
+            if sys.platform == "esp32" or sys.platform == "rp2":
+                connect_to_wifi(env)
+                real_config()
+            main()
+        except Exception as e:
+            print("Crashed:", e)
+            time.sleep(2)
