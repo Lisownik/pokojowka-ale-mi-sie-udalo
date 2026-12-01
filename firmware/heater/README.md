@@ -47,7 +47,7 @@ flowchart LR
 ### 3.2 Lifecycle
 
 1. `real_config()` – konfiguracja PWM do zarządzania podgrzewaczem
-2. `main()` - główne działanie - pobieranie danych z czujników i ich wysyłanie
+2. `main()` - główne działanie - reagowanie na komendy MQTT
 
 ## 4. Firmware
 
