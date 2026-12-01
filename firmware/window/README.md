@@ -52,16 +52,16 @@ flowchart LR
 
 ### 4.1 Konfiguracja
 
-<table>
-<tr><td>Key</td><td>Type</td><td>Default</td><td>Reprezentacja</td><td>Description</td></tr>
-<tr><td><code>BROKER_HOST</code></td><td>string</td><td>localhost</td><td>URL</td><td>URL serwera MQTT oraz API</td></tr>
-<tr><td><code>MQTT_PORT</code></td><td>int</td><td>1883</td><td>0-9999</td><td>Port serwera MQTT</td></tr>
-<tr><td><code>REST_PORT</code></td><td>int</td><td>1234</td><td>0-9999</td><td>Port REST API</td></tr>
-<tr><td><code>ID_FILEPATH</code></td><td>string</td><td>&quot;&quot;</td><td>URL</td><td>Lokalne URL do pliku przechowującego id urządzenia</td></tr>
-<tr><td><code>STATIC</code></td><td>string</td><td>true</td><td>&quot;true&quot; lub &quot;false&quot;</td><td>Stan czy program ma pobierać prawdziwe dane</td></tr>
-<tr><td><code>WIFI_SSID</code></td><td>string</td><td>&quot;&quot;</td><td>SSID</td><td>SSID sieci wifi, do której urządzenie ma się połączyć</td></tr>
-<tr><td><code>WIFI_PASSWORD</code></td><td>string</td><td>&quot;&quot;</td><td>HASŁO</td><td>Hasło, którym urządzenie ma się połączyć z siecią wifi</td></tr>
-</table>
+| Key             | Type   | Default   | Reprezentacja      | Description                                            |
+|-----------------|--------|-----------|--------------------|--------------------------------------------------------|
+| `BROKER_HOST`   | string | localhost | URL                | URL serwera MQTT oraz API                              |
+| `MQTT_PORT`     | int    | 1883      | 0-9999             | Port serwera MQTT                                      |
+| `REST_PORT`     | int    | 1234      | 0-9999             | Port REST API                                          |
+| `ID_FILEPATH`   | string | ""        | URL                | Lokalne URL do pliku przechowującego id urządzenia     |
+| `STATIC`        | string | true      | "true" lub "false" | Stan czy program ma pobierać prawdziwe dane            |
+| `WIFI_SSID`     | string | ""        | SSID               | SSID sieci wifi, do której urządzenie ma się połączyć  |
+| `WIFI_PASSWORD` | string | ""        | HASŁO              | Hasło, którym urządzenie ma się połączyć z siecią wifi |
+
 ### 4.3 Dependencies
 
 - umqtt.simple
