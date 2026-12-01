@@ -46,7 +46,7 @@ flowchart LR
 
 ### 3.2 Lifecycle
 
-1. `real_config()` – konfiguracja PWM do zarządzania servo motorem
+1. `real_config()` – konfiguracja PWM do zarządzania podgrzewaczem
 2. `main()` - główne działanie - pobieranie danych z czujników i ich wysyłanie
 
 ## 4. Firmware
