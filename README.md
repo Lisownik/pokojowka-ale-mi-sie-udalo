@@ -213,4 +213,4 @@ Bazowy URL: `http://<host>:<port>`
 - Michał Wojtas
 - Szymon Żelazny
 
-![Zespół Autorów](assets/developer_team.jpg)
+[//]: # (![Zespół Autorów]&#40;assets/developer_team.jpg&#41;)
