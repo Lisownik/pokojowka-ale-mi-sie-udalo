@@ -2,11 +2,11 @@
 
 > Pobiera dane: temperatury, ciśnienia, jakości powietrza oraz wilgotności powietrza
 
-| Pole            | Wartość                        |
-|-----------------|--------------------------------|
-| **Typ**         | `sensor`                       |
-| **Technologia** | MicroPython                    |
-| **Urządzenie**  | Raspberry Pi Pico 2 W (RP2350) |
+| Pole            | Wartość                |
+|-----------------|------------------------|
+| **Typ**         | `sensor`               |
+| **Technologia** | Python Docker          |
+| **Urządzenie**  | Raspberry Pi  Zero 2 W |
 
 ---
 
@@ -24,7 +24,7 @@ Interpretuje te dane i wysyłaje do serwera za pomocą serwera MQTT
 
 ```mermaid
 flowchart LR
-    S["Sensor<br/>(BME680)"] -->|I2C| P["RPi Pico 2 W"]
+    S["Sensor<br/>(BME680)"] -->|I2C| P["RPi Pi Zero 2 W"]
     P -->|MQTT| B[("Serwer MQTT")]
 ```
 
