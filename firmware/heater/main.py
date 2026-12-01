@@ -16,6 +16,12 @@ import utime
 LOG_CHAR_CNT = 60
 client = "None"
 
+# REAL STATE
+pinout = 16
+heater = None
+
+
+
 # MY STATE
 temperature_goal = 20.0
 sensor_temperature = 20.0
@@ -125,6 +131,11 @@ def process_state():
     print(f"power state: {'on' if power else 'off'}")
     print(f"temperature goal: {temperature_goal}")
     print("-" * 40)
+
+    if env.STATIC:
+        return
+
+    heater.value(1 if power else 0)
 
 def on_message(topic, msg):
     print("Message incoming: ", topic.decode(), msg.decode())
@@ -253,8 +264,18 @@ def main():
 
 
 
-if sys.platform == "esp32":
-    connect_to_wifi(env)
+def real_config():
+    global heater
+    from machine import Pin, PWM
+    heater = Pin(pinout, Pin.OUT)
 
 if __name__ == "__main__":
-    main()
+    while True:
+        try:
+            if sys.platform == "esp32" or sys.platform == "rp2":
+                connect_to_wifi(env)
+                real_config()
+            main()
+        except Exception as e:
+            print("Crashed:", e)
+            time.sleep(2)
