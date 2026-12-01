@@ -30,6 +30,11 @@ flowchart LR
 
 ## 2. Hardware
 
+> Schemat systemu
+> 
+![Schemat pokojowki](../../docs/pokojowka/pokojowka-circuit.png)
+
+
 ### 2.1 Komponenty
 
 | Part         | Model  | Interfejs | Link                                                                                                                                                                                                |
