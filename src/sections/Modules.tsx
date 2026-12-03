@@ -2,12 +2,16 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Reveal } from "../components/Reveal";
 import heater from "../assets/heater.jpg"
+import door from "../assets/door.jpg"
+import windowPhoto from "../assets/window.jpg"
+import pokojowki from "../assets/pokojowki.jpg"
 
 const MODULES = [
     {
         id: "rooms",
         name: "Pokojówki",
         color: "#6366F1",
+        photo: pokojowki,
         photoLabel: "Zdjęcie modułu czujnikowego",
         headline: "Pomiar warunków w każdym pokoju",
         description:
@@ -37,6 +41,7 @@ const MODULES = [
         id: "windows",
         name: "Smart Okna",
         color: "#0EA5E9",
+        photo: windowPhoto,
         photoLabel: "Zdjęcie mechanizmu okna",
         headline: "Zdalne wietrzenie i ochrona przed deszczem",
         description:
@@ -65,6 +70,7 @@ const MODULES = [
         id: "door",
         name: "Dom i drzwi",
         color: "#22C55E",
+        photo: door,
         photoLabel: "Zdjęcie wejścia i czujników zewnętrznych",
         headline: "Kontrola stanu drzwi i pogody",
         description:
